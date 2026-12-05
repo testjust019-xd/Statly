@@ -20,7 +20,21 @@ jobs:
       - run: npx cap add android
       - name: Autoriser le micro
         run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Icône et écran de démarrage
+        run: |
+          cp -r resources/android/. android/app/src/main/res/
+          find android/app/src/main/res -name splash.png -exec cp resources/splash.png {} \;
       - run: npx cap sync android
+      - name: Signature fixe
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KS" | base64 -d > "$HOME/.android/debug.keystore"
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE_B64 absent : signature temporaire"
+          fi
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: android
       - uses: actions/upload-artifact@v4
