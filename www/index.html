@@ -240,17 +240,6 @@ let customBg=null;
 const templateMessages=[{"g":0,"text":"Les petits pas construisent les grandes histoires."},{"g":0,"text":"Aujourd'hui, je choisis d'avancer."},{"g":0,"text":"Le courage commence par un premier pas."},{"g":1,"text":"Tu rends les jours ordinaires extraordinaires."},{"g":1,"text":"Avec toi, même le silence est doux."},{"g":1,"text":"Certaines personnes sont des soleils."},{"g":2,"text":"Moins de stress, plus de vie."},{"g":2,"text":"Mon lit et moi, c'est du sérieux."},{"g":2,"text":"Souris, ça ne coûte rien."},{"g":3,"text":"FOCUS. PASSION. VICTOIRE."},{"g":3,"text":"Le match n'est fini qu'au coup de sifflet."},{"g":3,"text":"Un seul amour : le football."},{"g":4,"text":"Le prochain chapitre sera meilleur."},{"g":4,"text":"Même à terre, je me relève."},{"g":4,"text":"Mon histoire ne fait que commencer."},{"g":5,"text":"Que la paix accompagne chacun de tes pas."},{"g":5,"text":"Merci pour ce nouveau jour."},{"g":6,"text":"Une nouvelle année, mille possibilités !"},{"g":6,"text":"Aujourd'hui, c'est ton moment."},{"g":7,"text":"On est ensemble, ya pas drap !"}];
 const templateLooks=[{"name":"Classique","effect":0,"f":0,"b":6},{"name":"Néon","effect":1,"f":4,"b":5},{"name":"Or précieux","effect":2,"f":1,"b":1},{"name":"Chrome","effect":3,"f":7,"b":6},{"name":"Relief 3D","effect":4,"f":2,"b":0},{"name":"Contour","effect":5,"f":5,"b":3},{"name":"Glitch","effect":6,"f":7,"b":5},{"name":"Glace","effect":7,"f":0,"b":1},{"name":"Lettre à l'encre","effect":8,"f":6,"b":6},{"name":"Vintage","effect":9,"f":1,"b":2}];
 const templates=templateLooks.flatMap(look=>templateMessages.map((message,index)=>({name:look.name+" · "+GENRES[message.g][0]+" "+String(index+1).padStart(2,"0"),g:message.g,f:look.f,b:look.b,effect:look.effect,text:message.text})));
- {name:"Citation minimaliste",g:0,f:0,b:6,text:"Les petits pas construisent les grandes histoires."},
- {name:"Bonne énergie",g:0,f:2,b:1,text:"Aujourd'hui, je choisis d'avancer."},
- {name:"Love note",g:1,f:1,b:0,text:"Tu rends les jours ordinaires extraordinaires."},
- {name:"Jour de match",g:3,f:2,b:5,text:"FOCUS. PASSION. VICTOIRE."},
- {name:"Anime mood",g:4,f:6,b:3,text:"Le prochain chapitre sera meilleur."},
- {name:"Birthday",g:6,f:3,b:2,text:"Une nouvelle année, mille possibilités !"},
- {name:"Nouchi vibes",g:7,f:2,b:4,text:"On est ensemble, ya pas drap !"},
- {name:"Foi & paix",g:5,f:1,b:1,text:"Que la paix accompagne chacun de tes pas."},
- {name:"Night neon",g:4,f:4,b:5,text:"DREAM BIG. STAY DIFFERENT."},
- {name:"Good vibes",g:2,f:5,b:2,text:"Moins de stress, plus de vie."}
-];
 const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")||fallback}catch(e){return fallback}};
 S.favorites=safeRead("statly_favorites",[]);
 S.saved=safeRead("statly_saved",[]);
