@@ -87,11 +87,12 @@ const GENRES=[
 ["Nouchi","#ff8a00","#00a86b","#082a1c",["On est ensemble !","Ya pas drap.","C’est comment ? On est là."]]];
 const FONTS=[["Moderne","Sora","700",96],["Élégante","Playfair Display","italic 600",108],["Affiche","Bebas Neue","400",150],["Signature","Pacifico","400",96],["Néon","Monoton","400",90],["Rétro","Righteous","400",104],["Manuscrite","Caveat","700",136],["Futur","Unbounded","700",78]];
 const BGS=["Liquide","Aurore","Bulles","Particules","Pluie","Néon","Uni"];
+const TEXT_EFFECTS=["Naturel","Néon","Or","Chrome","3D","Contour","Glitch","Glace","Encre","Vintage","Lueur"];
 const $=id=>document.getElementById(id), cv=$("c"), x=cv.getContext("2d");
 const FX=["Naturel","Studio","Grave","Aiguë","Robot","Écho","Radio"];
-const S={mode:"text",fx:0,g:0,f:0,b:0,i:0,lite:false,text:GENRES[0][4][0]};
+const S={mode:"text",fx:0,g:0,f:0,b:0,i:0,effect:0,lite:false,text:GENRES[0][4][0]};
 try{Object.assign(S,JSON.parse(localStorage.getItem("statly")||"{}"))}catch(e){}
-if(S.mode!=="audio")S.mode="text"; if(!(S.fx>=0&&S.fx<7))S.fx=0; if(!GENRES[S.g])S.g=0; if(!FONTS[S.f])S.f=0; if(!BGS[S.b])S.b=0;
+if(S.mode!=="audio")S.mode="text"; if(!(S.fx>=0&&S.fx<7))S.fx=0; if(!GENRES[S.g])S.g=0; if(!FONTS[S.f])S.f=0; if(!BGS[S.b])S.b=0; if(!Number.isInteger(S.effect)||S.effect<0||S.effect>=TEXT_EFFECTS.length)S.effect=0;
 const keep=()=>{try{localStorage.setItem("statly",JSON.stringify(S))}catch(e){}};
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
 const rgba=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},${a})`;
@@ -124,21 +125,30 @@ function voiceLayer(t){
 function draw(t){
  background(t);
  const audio=S.mode==="audio";
- const [,fam,style,base]=FONTS[S.f];let size=base,lines,lh;
+ const effect=TEXT_EFFECTS[S.effect];
+ const [,defaultFam,defaultStyle,base]=FONTS[S.f];
+ const fam=effect==="Encre"?"Caveat":defaultFam,style=effect==="Encre"?"700":defaultStyle;let size=base,lines,lh;
  do{x.font=`${style} ${size}px "${fam}", sans-serif`;lines=wrap(S.text.trim()||"Écris ton statut",780);lh=size*1.36;size-=4}while(lines.length*lh>(S.mode==="audio"?420:980)&&size>30);
  const h=lines.length*lh+(audio?100:220),y=audio?100:960-h/2,pad=audio?50:110;
  x.beginPath();x.roundRect?x.roundRect(70,y,940,h,[110,60,110,60]):x.rect(70,y,940,h);
  const g=x.createLinearGradient(70,y,1010,y+h);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.5,"rgba(0,0,0,.26)");g.addColorStop(1,"rgba(255,255,255,.12)");
  x.fillStyle=g;x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=4;x.stroke();
- x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.shadowColor=FONTS[S.f][0]==="Néon"?GENRES[S.g][1]:"rgba(0,0,0,.55)";x.shadowBlur=32;
- lines.forEach((l,n)=>x.fillText(l,540,y+pad+lh*(n+.5)));
+ x.textAlign="center";x.textBaseline="middle";
+ lines.forEach((line,n)=>{const yy=y+pad+lh*(n+.5);x.save();x.lineJoin="round";
+ if(effect==="Néon"||effect==="Lueur"){x.shadowColor=GENRES[S.g][1];x.shadowBlur=effect==="Néon"?34:48;x.fillStyle="#fff";x.fillText(line,540,yy)}
+ else if(effect==="Or"||effect==="Chrome"||effect==="Glace"){const gr=x.createLinearGradient(0,yy-size/2,0,yy+size/2);if(effect==="Or"){gr.addColorStop(0,"#fff5bd");gr.addColorStop(.35,"#d18a20");gr.addColorStop(.55,"#fff0a0");gr.addColorStop(1,"#8b4c12")}else if(effect==="Chrome"){gr.addColorStop(0,"#fff");gr.addColorStop(.4,"#71839b");gr.addColorStop(.55,"#fff");gr.addColorStop(1,"#35435b")}else{gr.addColorStop(0,"#fff");gr.addColorStop(.5,"#9deaff");gr.addColorStop(1,"#477dbd")}x.shadowColor="#000";x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle=gr;x.strokeStyle="#263047";x.lineWidth=3;x.strokeText(line,540,yy);x.fillText(line,540,yy)}
+ else if(effect==="3D"){for(let d=16;d>0;d-=2){x.fillStyle=d%4?"#39246b":"#17102f";x.fillText(line,540+d,yy+d)}x.fillStyle="#fff";x.strokeStyle="#fff";x.lineWidth=2;x.strokeText(line,540,yy);x.fillText(line,540,yy)}
+ else if(effect==="Contour"){x.lineWidth=5;x.strokeStyle="#fff";x.shadowColor=GENRES[S.g][1];x.shadowBlur=22;x.strokeText(line,540,yy)}
+ else if(effect==="Glitch"){x.globalAlpha=.85;x.fillStyle="#00eaff";x.fillText(line,534,yy);x.fillStyle="#ff3c9e";x.fillText(line,546,yy);x.globalAlpha=1;x.fillStyle="#fff";x.fillText(line,540,yy)}
+ else if(effect==="Encre"||effect==="Vintage"){x.fillStyle=effect==="Encre"?"#342318":"#f5dfb5";x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=effect==="Encre"?1:8;x.shadowOffsetY=2;x.fillText(line,540,yy)}
+ else{x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=32;x.fillText(line,540,yy)}x.restore()});
  if(audio){x.shadowBlur=0;voiceLayer(t)}
  x.shadowBlur=0;x.font='600 34px Sora, sans-serif';x.fillStyle="rgba(255,255,255,.8)";x.fillText("Statly",540,1830);
 }
 let now=0,last=0,analyser=null,freq=null,playing=null,exporting=false;
 function loop(ms){if((!S.lite||playing||exporting)&&ms-last>33){now=ms/1000;last=ms;draw(now);if(exporting)ox.drawImage(cv,0,0,720,1280)}requestAnimationFrame(loop)}
 function chips(id,list,key,label,style){const el=$(id);list.forEach((it,n)=>{const btn=document.createElement("button");btn.textContent=label(it);if(style)style(btn,it);btn.onclick=()=>{if(exporting)return;stop();S[key]=n;if(key==="g"){S.i=0;S.text=GENRES[n][4][0];$("text").value=S.text}refresh()};el.appendChild(btn)})}
-function refresh(){[["genres","g"],["fonts","f"],["bgs","b"],["fx","fx"]].forEach(([id,k])=>[...$(id).children].forEach((c,n)=>c.setAttribute("aria-pressed",n===S[k])));
+function refresh(){if(effectPick)effectPick.value=String(S.effect);[["genres","g"],["fonts","f"],["bgs","b"],["fx","fx"]].forEach(([id,k])=>[...$(id).children].forEach((c,n)=>c.setAttribute("aria-pressed",n===S[k])));
  $("lite").setAttribute("aria-pressed",S.lite);document.body.classList.toggle("lite",S.lite);keep();
  video=null;ui();const f=FONTS[S.f];draw(now);document.fonts&&document.fonts.load(`${f[2]} 80px "${f[1]}"`,S.text).then(()=>draw(now)).catch(()=>{});$("msg").textContent=""}
 chips("genres",GENRES,"g",g=>g[0]);
@@ -221,7 +231,9 @@ $("share").onclick=()=>{if(S.mode!=="audio")send(makeFile());else if(video)send(
 
 /* Studio creation tools: templates, favorites, saved presets and custom backgrounds */
 let customBg=null;
-const templates=[
+const templateMessages=[{"g":0,"text":"Les petits pas construisent les grandes histoires."},{"g":0,"text":"Aujourd'hui, je choisis d'avancer."},{"g":0,"text":"Le courage commence par un premier pas."},{"g":1,"text":"Tu rends les jours ordinaires extraordinaires."},{"g":1,"text":"Avec toi, même le silence est doux."},{"g":1,"text":"Certaines personnes sont des soleils."},{"g":2,"text":"Moins de stress, plus de vie."},{"g":2,"text":"Mon lit et moi, c'est du sérieux."},{"g":2,"text":"Souris, ça ne coûte rien."},{"g":3,"text":"FOCUS. PASSION. VICTOIRE."},{"g":3,"text":"Le match n'est fini qu'au coup de sifflet."},{"g":3,"text":"Un seul amour : le football."},{"g":4,"text":"Le prochain chapitre sera meilleur."},{"g":4,"text":"Même à terre, je me relève."},{"g":4,"text":"Mon histoire ne fait que commencer."},{"g":5,"text":"Que la paix accompagne chacun de tes pas."},{"g":5,"text":"Merci pour ce nouveau jour."},{"g":6,"text":"Une nouvelle année, mille possibilités !"},{"g":6,"text":"Aujourd'hui, c'est ton moment."},{"g":7,"text":"On est ensemble, ya pas drap !"}];
+const templateLooks=[{"name":"Classique","effect":0,"f":0,"b":6},{"name":"Néon","effect":1,"f":4,"b":5},{"name":"Or précieux","effect":2,"f":1,"b":1},{"name":"Chrome","effect":3,"f":7,"b":6},{"name":"Relief 3D","effect":4,"f":2,"b":0},{"name":"Contour","effect":5,"f":5,"b":3},{"name":"Glitch","effect":6,"f":7,"b":5},{"name":"Glace","effect":7,"f":0,"b":1},{"name":"Lettre à l'encre","effect":8,"f":6,"b":6},{"name":"Vintage","effect":9,"f":1,"b":2}];
+const templates=templateLooks.flatMap(look=>templateMessages.map((message,index)=>({name:look.name+" · "+GENRES[message.g][0]+" "+String(index+1).padStart(2,"0"),g:message.g,f:look.f,b:look.b,effect:look.effect,text:message.text})));
  {name:"Citation minimaliste",g:0,f:0,b:6,text:"Les petits pas construisent les grandes histoires."},
  {name:"Bonne énergie",g:0,f:2,b:1,text:"Aujourd'hui, je choisis d'avancer."},
  {name:"Love note",g:1,f:1,b:0,text:"Tu rends les jours ordinaires extraordinaires."},
@@ -237,32 +249,35 @@ const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)|
 S.favorites=safeRead("statly_favorites",[]);
 S.saved=safeRead("statly_saved",[]);
 const tools=document.createElement("section");tools.id="creationTools";
-tools.innerHTML='<div class="tools-label wide">STUDIO CRÉATIF · MODÈLES & COLLECTIONS</div><select id="templatePick" class="wide" aria-label="Choisir un modèle"><option value="">Choisir un modèle de statut…</option></select><button id="applyTemplate">Appliquer le modèle</button><button id="savePreset">Enregistrer ma création</button><button id="favoriteText">☆ Ajouter aux favoris</button><select id="favoritePick" aria-label="Favoris"><option value="">Mes favoris…</option></select><select id="savedPick" aria-label="Créations enregistrées"><option value="">Mes créations…</option></select><button id="loadSaved">Charger</button><button id="deleteSaved">Supprimer</button><div class="tools-label wide">FOND PERSONNALISÉ</div><button id="uploadBg">Importer une image</button><button id="clearBg">Réinitialiser le fond</button><input id="bgFile" type="file" accept="image/*" hidden><label class="tools-label" for="customColor">Couleur personnalisée</label><input id="customColor" type="color" value="#21153d" aria-label="Couleur personnalisée">'; 
+tools.innerHTML='<div class="tools-label wide">STUDIO CRÉATIF · 200 MODÈLES</div><input id="templateSearch" class="wide" type="search" placeholder="Rechercher un modèle…" aria-label="Rechercher un modèle"><select id="templatePick" class="wide" aria-label="Choisir un modèle"><option value="">Choisir un modèle de statut…</option></select><button id="applyTemplate">Appliquer le modèle</button><div class="tools-label wide">EFFETS DE TEXTE · STYLE TEXTPRO</div><select id="effectPick" class="wide" aria-label="Effet de texte"></select><button id="savePreset">Enregistrer ma création</button><button id="favoriteText">☆ Ajouter aux favoris</button><select id="favoritePick" aria-label="Favoris"><option value="">Mes favoris…</option></select><select id="savedPick" aria-label="Créations enregistrées"><option value="">Mes créations…</option></select><button id="loadSaved">Charger</button><button id="deleteSaved">Supprimer</button><div class="tools-label wide">FOND PERSONNALISÉ</div><button id="uploadBg">Importer une image</button><button id="clearBg">Réinitialiser le fond</button><input id="bgFile" type="file" accept="image/*" hidden><label class="tools-label" for="customColor">Couleur personnalisée</label><input id="customColor" type="color" value="#21153d" aria-label="Couleur personnalisée">'; 
 $("genres").insertAdjacentElement("afterend",tools);
-const templatePick=$("templatePick"),favoritePick=$("favoritePick"),savedPick=$("savedPick");
-templates.forEach((v,n)=>{const o=document.createElement("option");o.value=n;o.textContent=v.name;templatePick.appendChild(o)});
+const templatePick=$("templatePick"),favoritePick=$("favoritePick"),savedPick=$("savedPick"),effectPick=$("effectPick");
+function renderTemplateOptions(query=""){const q=query.trim().toLocaleLowerCase("fr");templatePick.innerHTML='<option value="">Choisir un modèle de statut…</option>';templates.forEach((v,n)=>{if(q&&!v.name.toLocaleLowerCase("fr").includes(q)&&!v.text.toLocaleLowerCase("fr").includes(q))return;const o=document.createElement("option");o.value=n;o.textContent=v.name;templatePick.appendChild(o)})}
+renderTemplateOptions();TEXT_EFFECTS.forEach((v,n)=>{const o=document.createElement("option");o.value=n;o.textContent=v;effectPick.appendChild(o)});effectPick.value=String(S.effect);
+$("templateSearch").oninput=e=>renderTemplateOptions(e.target.value);
+effectPick.onchange=()=>{S.effect=Number(effectPick.value)||0;refresh()};
 function refreshCollections(){
  favoritePick.innerHTML='<option value="">Mes favoris…</option>';
  S.favorites.forEach((v,n)=>{const o=document.createElement("option");o.value=n;o.textContent=(v.name||v.text).slice(0,42);favoritePick.appendChild(o)});
  savedPick.innerHTML='<option value="">Mes créations…</option>';
  S.saved.forEach((v,n)=>{const o=document.createElement("option");o.value=n;o.textContent=(v.name||"Création "+(n+1)).slice(0,42);savedPick.appendChild(o)});
 }
-function applyPreset(v){if(!v)return;customBg=null;S.customColor="";$("customColor").value="#21153d";S.g=v.g;S.f=v.f;S.b=v.b;S.text=v.text;S.i=0;$("text").value=S.text;refresh();say("Modèle appliqué : "+v.name)}
+function applyPreset(v){if(!v)return;customBg=null;S.customColor="";$("customColor").value="#21153d";S.g=v.g;S.f=v.f;S.b=v.b;S.effect=Number.isInteger(v.effect)?v.effect:0;effectPick.value=String(S.effect);S.text=v.text;S.i=0;$("text").value=S.text;refresh();say("Modèle appliqué : "+v.name)}
 $("applyTemplate").onclick=()=>{if(templatePick.value==="")return;const v=templates[Number(templatePick.value)];if(v)applyPreset(v)};
 $("favoriteText").onclick=()=>{
  const textValue=S.text.trim();if(!textValue){say("Écris un texte avant de l'ajouter aux favoris.");return}
  const found=S.favorites.some(v=>v.text===textValue);
  if(found){say("Ce texte est déjà dans tes favoris.");return}
- S.favorites.unshift({name:textValue.slice(0,36),text:textValue,g:S.g,f:S.f,b:S.b});S.favorites=S.favorites.slice(0,40);
+ S.favorites.unshift({name:textValue.slice(0,36),text:textValue,g:S.g,f:S.f,b:S.b,effect:S.effect});S.favorites=S.favorites.slice(0,40);
  localStorage.setItem("statly_favorites",JSON.stringify(S.favorites));refreshCollections();favoritePick.value="0";say("Ajouté à tes favoris.");
 };
-favoritePick.onchange=()=>{const v=S.favorites[Number(favoritePick.value)];if(v){S.text=v.text;$("text").value=S.text;S.g=v.g;S.f=v.f;S.b=v.b;refresh();say("Favori chargé.")}};
+favoritePick.onchange=()=>{const v=S.favorites[Number(favoritePick.value)];if(v){S.text=v.text;$("text").value=S.text;S.g=v.g;S.f=v.f;S.b=v.b;S.effect=Number.isInteger(v.effect)?v.effect:0;effectPick.value=String(S.effect);refresh();say("Favori chargé.")}};
 $("savePreset").onclick=()=>{
  const name=prompt("Nom de cette création :", "Mon statut");if(name===null)return;
- S.saved.unshift({name:name.trim()||"Ma création",text:S.text,g:S.g,f:S.f,b:S.b,color:S.customColor||"",date:Date.now()});S.saved=S.saved.slice(0,30);
+ S.saved.unshift({name:name.trim()||"Ma création",text:S.text,g:S.g,f:S.f,b:S.b,effect:S.effect,color:S.customColor||"",date:Date.now()});S.saved=S.saved.slice(0,30);
  localStorage.setItem("statly_saved",JSON.stringify(S.saved));refreshCollections();savedPick.value="0";say("Création enregistrée sur cet appareil.");
 };
-$("loadSaved").onclick=()=>{const v=S.saved[Number(savedPick.value)];if(!v)return;S.text=v.text;S.g=v.g;S.f=v.f;S.b=v.b;S.customColor=v.color||"";$("text").value=S.text;$("customColor").value=S.customColor||"#21153d";customBg=null;refresh();say("Création chargée.")};
+$("loadSaved").onclick=()=>{const v=S.saved[Number(savedPick.value)];if(!v)return;S.text=v.text;S.g=v.g;S.f=v.f;S.b=v.b;S.effect=Number.isInteger(v.effect)?v.effect:0;effectPick.value=String(S.effect);S.customColor=v.color||"";$("text").value=S.text;$("customColor").value=S.customColor||"#21153d";customBg=null;refresh();say("Création chargée.")};
 $("deleteSaved").onclick=()=>{const n=Number(savedPick.value);if(!savedPick.value||!S.saved[n])return;S.saved.splice(n,1);localStorage.setItem("statly_saved",JSON.stringify(S.saved));refreshCollections();say("Création supprimée.")};
 $("uploadBg").onclick=()=>$("bgFile").click();
 $("bgFile").onchange=e=>{
