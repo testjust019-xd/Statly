@@ -247,8 +247,8 @@ function refreshCollections(){
  savedPick.innerHTML='<option value="">Mes créations…</option>';
  S.saved.forEach((v,n)=>{const o=document.createElement("option");o.value=n;o.textContent=(v.name||"Création "+(n+1)).slice(0,42);savedPick.appendChild(o)});
 }
-function applyPreset(v){if(!v)return;S.g=v.g;S.f=v.f;S.b=v.b;S.text=v.text;S.i=0;$("text").value=S.text;refresh();say("Modèle appliqué : "+v.name)}
-$("applyTemplate").onclick=()=>{const v=templates[Number(templatePick.value)];if(v)applyPreset(v)};
+function applyPreset(v){if(!v)return;customBg=null;S.customColor="";$("customColor").value="#21153d";S.g=v.g;S.f=v.f;S.b=v.b;S.text=v.text;S.i=0;$("text").value=S.text;refresh();say("Modèle appliqué : "+v.name)}
+$("applyTemplate").onclick=()=>{if(templatePick.value==="")return;const v=templates[Number(templatePick.value)];if(v)applyPreset(v)};
 $("favoriteText").onclick=()=>{
  const textValue=S.text.trim();if(!textValue){say("Écris un texte avant de l'ajouter aux favoris.");return}
  const found=S.favorites.some(v=>v.text===textValue);
