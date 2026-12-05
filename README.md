@@ -40,3 +40,13 @@ npx cap sync android
 ```
 
 L'APK est disponible dans GitHub Actions > dernier workflow **APK** > Artifacts > `statly-apk`.
+
+## Bibliothèque de modèles et effets de texte
+
+Statly Studio inclut une bibliothèque de **200 compositions** organisées à partir de 20 textes et 10 directions graphiques. La recherche permet de retrouver un modèle par son nom ou son texte.
+
+Les effets de texte natifs comprennent notamment : naturel, néon, or, chrome, relief 3D, contour, glitch, glace, encre manuscrite et vintage. Le modèle « Lettre à l'encre » utilise une police manuscrite et un fond papier texturé.
+
+Les effets sont rendus localement dans le canvas : aucune API TextPro externe n'est requise et les créations restent disponibles hors ligne. Ils sont inspirés des styles d'éditeurs graphiques de texte ; Statly n'intègre pas le service officiel TextPro.
+
+La bibliothèque et ses commandes sont regroupées dans le panneau **Studio créatif**, repliable pour préserver l'espace d'édition sur mobile.
