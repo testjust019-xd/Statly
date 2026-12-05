@@ -95,6 +95,11 @@ try{Object.assign(S,JSON.parse(localStorage.getItem("statly")||"{}"))}catch(e){}
 if(S.mode!=="audio")S.mode="text"; if(!(S.fx>=0&&S.fx<7))S.fx=0; if(!GENRES[S.g])S.g=0; if(!FONTS[S.f])S.f=0; if(!BGS[S.b])S.b=0; if(!Number.isInteger(S.effect)||S.effect<0||S.effect>=TEXT_EFFECTS.length)S.effect=0;
 const keep=()=>{try{localStorage.setItem("statly",JSON.stringify(S))}catch(e){}};
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+const paperTexture=document.createElement("canvas");paperTexture.width=1080;paperTexture.height=1920;
+const paperCtx=paperTexture.getContext("2d");
+const paperGrad=paperCtx.createLinearGradient(0,0,1080,1920);paperGrad.addColorStop(0,"#f7efdF");paperGrad.addColorStop(.5,"#ead9b9");paperGrad.addColorStop(1,"#f4e8d2");paperCtx.fillStyle=paperGrad;paperCtx.fillRect(0,0,1080,1920);
+for(let n=0;n<900;n++){const xx=rnd(n+811)*1080,yy=rnd(n+1711)*1920,alpha=.02+rnd(n+2811)*.055;paperCtx.fillStyle=n%3?"rgba(92,62,32,"+alpha+")":"rgba(255,255,255,"+alpha+")";paperCtx.fillRect(xx,yy,1+rnd(n+4)*3,1+rnd(n+9)*2)}
+paperCtx.strokeStyle="rgba(112,77,42,.18)";paperCtx.lineWidth=3;paperCtx.strokeRect(38,38,1004,1844);
 const rgba=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},${a})`;
 function glow(cx,cy,r,col,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,rgba(col,a));g.addColorStop(1,rgba(col,0));x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
 function background(t){
@@ -125,14 +130,15 @@ function voiceLayer(t){
 function draw(t){
  background(t);
  const audio=S.mode==="audio";
- const effect=TEXT_EFFECTS[S.effect];
+ const effect=TEXT_EFFECTS[S.effect],ink=effect==="Encre";
+ if(ink)x.drawImage(paperTexture,0,0);
  const [,defaultFam,defaultStyle,base]=FONTS[S.f];
  const fam=effect==="Encre"?"Caveat":defaultFam,style=effect==="Encre"?"700":defaultStyle;let size=base,lines,lh;
  do{x.font=`${style} ${size}px "${fam}", sans-serif`;lines=wrap(S.text.trim()||"Écris ton statut",780);lh=size*1.36;size-=4}while(lines.length*lh>(S.mode==="audio"?420:980)&&size>30);
  const h=lines.length*lh+(audio?100:220),y=audio?100:960-h/2,pad=audio?50:110;
- x.beginPath();x.roundRect?x.roundRect(70,y,940,h,[110,60,110,60]):x.rect(70,y,940,h);
+ if(!ink){x.beginPath();x.roundRect?x.roundRect(70,y,940,h,[110,60,110,60]):x.rect(70,y,940,h);
  const g=x.createLinearGradient(70,y,1010,y+h);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.5,"rgba(0,0,0,.26)");g.addColorStop(1,"rgba(255,255,255,.12)");
- x.fillStyle=g;x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=4;x.stroke();
+ x.fillStyle=g;x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=4;x.stroke()}
  x.textAlign="center";x.textBaseline="middle";
  lines.forEach((line,n)=>{const yy=y+pad+lh*(n+.5);x.save();x.lineJoin="round";
  if(effect==="Néon"||effect==="Lueur"){x.shadowColor=GENRES[S.g][1];x.shadowBlur=effect==="Néon"?34:48;x.fillStyle="#fff";x.fillText(line,540,yy)}
